@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System (Local Storage)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        body.modal-active {
+            overflow-x: hidden;
+            overflow-y: hidden; /* Prevent scrolling */
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl font-bold text-gray-900">Hospital Management System</h1>
+            <p class="text-gray-600 mt-2">A centralized system to manage patients, doctors, and appointments. (Data is saved in your browser)</p>
+        </header>
+
+        <!-- Tabs -->
+        <div class="mb-4 border-b border-gray-200">
+            <ul class="flex flex-wrap -mb-px text-sm font-medium text-center" id="myTab" role="tablist">
+                <li class="mr-2" role="presentation">
+                    <button class="inline-block p-4 border-b-2 rounded-t-lg" id="patients-tab" type="button" role="tab" aria-controls="patients" aria-selected="true">Patients</button>
+                </li>
+                <li class="mr-2" role="presentation">
+                    <button class="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300" id="doctors-tab" type="button" role="tab" aria-controls="doctors" aria-selected="false">Doctors</button>
+                </li>
+                <li class="mr-2" role="presentation">
+                    <button class="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300" id="appointments-tab" type="button" role="tab" aria-controls="appointments" aria-selected="false">Appointments</button>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="tabContent">
+            <!-- Patients Section -->
+            <div id="patients" class="tab-content" role="tabpanel" aria-labelledby="patients-tab">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold">Patient Records</h2>
+                        <button onclick="openModal('patientModal')" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition duration-300">Add Patient</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white">
+                            <thead class="bg-gray-200">
+                                <tr>
+                                    <th class="py-3 px-4 text-left">ID</th>
+                                    <th class="py-3 px-4 text-left">Name</th>
+                                    <th class="py-3 px-4 text-left">Age</th>
+                                    <th class="py-3 px-4 text-left">Gender</th>
+                                    <th class="py-3 px-4 text-left">Contact</th>
+                                    <th class="py-3 px-4 text-left">Address</th>
+                                    <th class="py-3 px-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patient-list">
+                                <!-- Patient data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Doctors Section -->
+            <div id="doctors" class="tab-content" role="tabpanel" aria-labelledby="doctors-tab">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold">Doctor Roster</h2>
+                        <button onclick="openModal('doctorModal')" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition duration-300">Add Doctor</button>
+                    </div>
+                     <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white">
+                            <thead class="bg-gray-200">
+                                <tr>
+                                    <th class="py-3 px-4 text-left">ID</th>
+                                    <th class="py-3 px-4 text-left">Name</th>
+                                    <th class="py-3 px-4 text-left">Specialty</th>
+                                    <th class="py-3 px-4 text-left">Contact</th>
+                                    <th class="py-3 px-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="doctor-list">
+                                <!-- Doctor data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointments Section -->
+            <div id="appointments" class="tab-content" role="tabpanel" aria-labelledby="appointments-tab">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold">Scheduled Appointments</h2>
+                        <button onclick="openModal('appointmentModal')" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition duration-300">Add Appointment</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white">
+                            <thead class="bg-gray-200">
+                                <tr>
+                                    <th class="py-3 px-4 text-left">ID</th>
+                                    <th class="py-3 px-4 text-left">Patient</th>
+                                    <th class="py-3 px-4 text-left">Doctor</th>
+                                    <th class="py-3 px-4 text-left">Date</th>
+                                    <th class="py-3 px-4 text-left">Reason</th>
+                                    <th class="py-3 px-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointment-list">
+                                <!-- Appointment data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Patient Modal -->
+    <div id="patientModal" class="modal fixed w-full h-full top-0 left-0 flex items-center justify-center hidden">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded-lg shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold" id="patientModalTitle">Add Patient</p>
+                    <div class="modal-close cursor-pointer z-50" onclick="closeModal('patientModal')">
+                        <svg class="fill-current text-black" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><path d="M14.53 4.53l-1.06-1.06L9 7.94 4.53 3.47 3.47 4.53 7.94 9l-4.47 4.47 1.06 1.06L9 10.06l4.47 4.47 1.06-1.06L10.06 9z"></path></svg>
+                    </div>
+                </div>
+                <form id="patientForm">
+                    <input type="hidden" id="patientId">
+                    <div class="mb-4">
+                        <label for="patientName" class="block text-gray-700 text-sm font-bold mb-2">Name:</label>
+                        <input type="text" id="patientName" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="patientAge" class="block text-gray-700 text-sm font-bold mb-2">Age:</label>
+                        <input type="number" id="patientAge" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="patientGender" class="block text-gray-700 text-sm font-bold mb-2">Gender:</label>
+                        <select id="patientGender" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="patientContact" class="block text-gray-700 text-sm font-bold mb-2">Contact:</label>
+                        <input type="text" id="patientContact" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="patientAddress" class="block text-gray-700 text-sm font-bold mb-2">Address:</label>
+                        <textarea id="patientAddress" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="button" onclick="closeModal('patientModal')" class="px-4 bg-transparent p-3 rounded-lg text-indigo-500 hover:bg-gray-100 hover:text-indigo-400 mr-2">Cancel</button>
+                        <button type="submit" class="px-4 bg-indigo-500 p-3 rounded-lg text-white hover:bg-indigo-400">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Modal -->
+    <div id="doctorModal" class="modal fixed w-full h-full top-0 left-0 flex items-center justify-center hidden">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded-lg shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold" id="doctorModalTitle">Add Doctor</p>
+                    <div class="modal-close cursor-pointer z-50" onclick="closeModal('doctorModal')">
+                        <svg class="fill-current text-black" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><path d="M14.53 4.53l-1.06-1.06L9 7.94 4.53 3.47 3.47 4.53 7.94 9l-4.47 4.47 1.06 1.06L9 10.06l4.47 4.47 1.06-1.06L10.06 9z"></path></svg>
+                    </div>
+                </div>
+                <form id="doctorForm">
+                    <input type="hidden" id="doctorId">
+                    <div class="mb-4">
+                        <label for="doctorName" class="block text-gray-700 text-sm font-bold mb-2">Name:</label>
+                        <input type="text" id="doctorName" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="doctorSpecialty" class="block text-gray-700 text-sm font-bold mb-2">Specialty:</label>
+                        <input type="text" id="doctorSpecialty" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="doctorContact" class="block text-gray-700 text-sm font-bold mb-2">Contact:</label>
+                        <input type="text" id="doctorContact" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="button" onclick="closeModal('doctorModal')" class="px-4 bg-transparent p-3 rounded-lg text-indigo-500 hover:bg-gray-100 hover:text-indigo-400 mr-2">Cancel</button>
+                        <button type="submit" class="px-4 bg-indigo-500 p-3 rounded-lg text-white hover:bg-indigo-400">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div id="appointmentModal" class="modal fixed w-full h-full top-0 left-0 flex items-center justify-center hidden">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded-lg shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold" id="appointmentModalTitle">Add Appointment</p>
+                    <div class="modal-close cursor-pointer z-50" onclick="closeModal('appointmentModal')">
+                        <svg class="fill-current text-black" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><path d="M14.53 4.53l-1.06-1.06L9 7.94 4.53 3.47 3.47 4.53 7.94 9l-4.47 4.47 1.06 1.06L9 10.06l4.47 4.47 1.06-1.06L10.06 9z"></path></svg>
+                    </div>
+                </div>
+                <form id="appointmentForm">
+                    <input type="hidden" id="appointmentId">
+                    <div class="mb-4">
+                        <label for="appointmentPatient" class="block text-gray-700 text-sm font-bold mb-2">Patient:</label>
+                        <select id="appointmentPatient" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required></select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="appointmentDoctor" class="block text-gray-700 text-sm font-bold mb-2">Doctor:</label>
+                        <select id="appointmentDoctor" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required></select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="appointmentDate" class="block text-gray-700 text-sm font-bold mb-2">Date:</label>
+                        <input type="datetime-local" id="appointmentDate" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="appointmentReason" class="block text-gray-700 text-sm font-bold mb-2">Reason:</label>
+                        <textarea id="appointmentReason" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"></textarea>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="button" onclick="closeModal('appointmentModal')" class="px-4 bg-transparent p-3 rounded-lg text-indigo-500 hover:bg-gray-100 hover:text-indigo-400 mr-2">Cancel</button>
+                        <button type="submit" class="px-4 bg-indigo-500 p-3 rounded-lg text-white hover:bg-indigo-400">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal fixed w-full h-full top-0 left-0 flex items-center justify-center hidden">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-sm mx-auto rounded-lg shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold">Confirm Action</p>
+                    <div class="modal-close cursor-pointer z-50" onclick="closeModal('confirmModal')">
+                        <svg class="fill-current text-black" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><path d="M14.53 4.53l-1.06-1.06L9 7.94 4.53 3.47 3.47 4.53 7.94 9l-4.47 4.47 1.06 1.06L9 10.06l4.47 4.47 1.06-1.06L10.06 9z"></path></svg>
+                    </div>
+                </div>
+                <p id="confirmMessage" class="mb-4">Are you sure?</p>
+                <div class="flex justify-end pt-2">
+                    <button type="button" onclick="closeModal('confirmModal')" class="px-4 bg-transparent p-3 rounded-lg text-indigo-500 hover:bg-gray-100 hover:text-indigo-400 mr-2">Cancel</button>
+                    <button type="button" id="confirmButton" class="px-4 bg-red-500 p-3 rounded-lg text-white hover:bg-red-400">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Global State ---
+        let confirmCallback = null;
+
+        // --- Local Storage Database ---
+        const db = {
+            // Helper to get data from localStorage, or return a default value
+            get: (key, defaultValue = []) => {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : defaultValue;
+            },
+            // Helper to save data to localStorage
+            set: (key, data) => {
+                localStorage.setItem(key, JSON.stringify(data));
+            }
+        };
+
+        // --- Modal Management ---
+        function openModal(modalId, data = null) {
+            document.getElementById(modalId).classList.remove('hidden');
+            document.body.classList.add('modal-active');
+            
+            if (modalId === 'patientModal') {
+                document.getElementById('patientForm').reset();
+                document.getElementById('patientId').value = '';
+                document.getElementById('patientModalTitle').innerText = 'Add Patient';
+                if (data) {
+                    document.getElementById('patientModalTitle').innerText = 'Edit Patient';
+                    document.getElementById('patientId').value = data.id;
+                    document.getElementById('patientName').value = data.name;
+                    document.getElementById('patientAge').value = data.age;
+                    document.getElementById('patientGender').value = data.gender;
+                    document.getElementById('patientContact').value = data.contact;
+                    document.getElementById('patientAddress').value = data.address;
+                }
+            }
+            if (modalId === 'doctorModal') {
+                document.getElementById('doctorForm').reset();
+                document.getElementById('doctorId').value = '';
+                document.getElementById('doctorModalTitle').innerText = 'Add Doctor';
+                if (data) {
+                    document.getElementById('doctorModalTitle').innerText = 'Edit Doctor';
+                    document.getElementById('doctorId').value = data.id;
+                    document.getElementById('doctorName').value = data.name;
+                    document.getElementById('doctorSpecialty').value = data.specialty;
+                    document.getElementById('doctorContact').value = data.contact;
+                }
+            }
+            if (modalId === 'appointmentModal') {
+                document.getElementById('appointmentForm').reset();
+                document.getElementById('appointmentId').value = '';
+                document.getElementById('appointmentModalTitle').innerText = 'Add Appointment';
+                populateAppointmentDropdowns();
+                if (data) {
+                    document.getElementById('appointmentModalTitle').innerText = 'Edit Appointment';
+                    document.getElementById('appointmentId').value = data.id;
+                    document.getElementById('appointmentPatient').value = data.patient_id;
+                    document.getElementById('appointmentDoctor').value = data.doctor_id;
+                    document.getElementById('appointmentDate').value = data.appointment_date;
+                    document.getElementById('appointmentReason').value = data.reason;
+                }
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.body.classList.remove('modal-active');
+        }
+
+        function openConfirmModal(message, onConfirm) {
+            document.getElementById('confirmMessage').innerText = message;
+            confirmCallback = onConfirm;
+            openModal('confirmModal');
+        }
+
+        document.getElementById('confirmButton').addEventListener('click', () => {
+            if (typeof confirmCallback === 'function') {
+                confirmCallback();
+            }
+            closeModal('confirmModal');
+        });
+
+        // --- Tab Management ---
+        function setupTabs() {
+            const tabs = document.querySelectorAll('[role="tab"]');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => {
+                        t.setAttribute('aria-selected', 'false');
+                        t.classList.remove('border-blue-500', 'text-blue-600');
+                        t.classList.add('hover:text-gray-600', 'hover:border-gray-300');
+                    });
+                    tabContents.forEach(c => c.classList.remove('active'));
+
+                    tab.setAttribute('aria-selected', 'true');
+                    tab.classList.add('border-blue-500', 'text-blue-600');
+                    tab.classList.remove('hover:text-gray-600', 'hover:border-gray-300');
+                    const activeContent = document.getElementById(tab.getAttribute('aria-controls'));
+                    activeContent.classList.add('active');
+                });
+            });
+            document.getElementById('patients-tab').click();
+        }
+
+        // --- Data Loading and Rendering ---
+        function loadAllData() {
+            loadPatients();
+            loadDoctors();
+            loadAppointments();
+        }
+
+        function loadPatients() {
+            const patients = db.get('patients');
+            const patientList = document.getElementById('patient-list');
+            patientList.innerHTML = '';
+            patients.forEach(p => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">${p.id}</td>
+                    <td class="py-3 px-4">${p.name}</td>
+                    <td class="py-3 px-4">${p.age}</td>
+                    <td class="py-3 px-4">${p.gender}</td>
+                    <td class="py-3 px-4">${p.contact}</td>
+                    <td class="py-3 px-4">${p.address || ''}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button onclick='editPatient(${JSON.stringify(p)})' class="text-blue-500 hover:text-blue-700 mr-2 font-medium">Edit</button>
+                        <button onclick="deletePatient(${p.id}, '${p.name}')" class="text-red-500 hover:text-red-700 font-medium">Delete</button>
+                    </td>
+                `;
+                patientList.appendChild(row);
+            });
+        }
+
+        function loadDoctors() {
+            const doctors = db.get('doctors');
+            const doctorList = document.getElementById('doctor-list');
+            doctorList.innerHTML = '';
+            doctors.forEach(d => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">${d.id}</td>
+                    <td class="py-3 px-4">${d.name}</td>
+                    <td class="py-3 px-4">${d.specialty}</td>
+                    <td class="py-3 px-4">${d.contact}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button onclick='editDoctor(${JSON.stringify(d)})' class="text-blue-500 hover:text-blue-700 mr-2 font-medium">Edit</button>
+                        <button onclick="deleteDoctor(${d.id}, '${d.name}')" class="text-red-500 hover:text-red-700 font-medium">Delete</button>
+                    </td>
+                `;
+                doctorList.appendChild(row);
+            });
+        }
+
+        function loadAppointments() {
+            const appointments = db.get('appointments');
+            const patients = db.get('patients');
+            const doctors = db.get('doctors');
+            const appointmentList = document.getElementById('appointment-list');
+            appointmentList.innerHTML = '';
+            appointments.forEach(a => {
+                const patient = patients.find(p => p.id == a.patient_id);
+                const doctor = doctors.find(d => d.id == a.doctor_id);
+                if (!patient || !doctor) return; // Don't render if patient/doctor deleted
+
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">${a.id}</td>
+                    <td class="py-3 px-4">${patient.name}</td>
+                    <td class="py-3 px-4">${doctor.name}</td>
+                    <td class="py-3 px-4">${new Date(a.appointment_date).toLocaleString()}</td>
+                    <td class="py-3 px-4">${a.reason || ''}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button onclick='editAppointment(${JSON.stringify(a)})' class="text-blue-500 hover:text-blue-700 mr-2 font-medium">Edit</button>
+                        <button onclick="deleteAppointment(${a.id})" class="text-red-500 hover:text-red-700 font-medium">Delete</button>
+                    </td>
+                `;
+                appointmentList.appendChild(row);
+            });
+        }
+        
+        function populateAppointmentDropdowns() {
+            const patients = db.get('patients');
+            const doctors = db.get('doctors');
+            const patientSelect = document.getElementById('appointmentPatient');
+            const doctorSelect = document.getElementById('appointmentDoctor');
+            
+            patientSelect.innerHTML = '<option value="">Select Patient</option>';
+            doctorSelect.innerHTML = '<option value="">Select Doctor</option>';
+
+            patients.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.id;
+                option.textContent = p.name;
+                patientSelect.appendChild(option);
+            });
+
+            doctors.forEach(d => {
+                const option = document.createElement('option');
+                option.value = d.id;
+                option.textContent = `${d.name} (${d.specialty})`;
+                doctorSelect.appendChild(option);
+            });
+        }
+
+        // --- CRUD Operations ---
+        // Patients
+        document.getElementById('patientForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('patientId').value;
+            const data = {
+                name: document.getElementById('patientName').value,
+                age: parseInt(document.getElementById('patientAge').value),
+                gender: document.getElementById('patientGender').value,
+                contact: document.getElementById('patientContact').value,
+                address: document.getElementById('patientAddress').value,
+            };
+            
+            let patients = db.get('patients');
+            if (id) { // Update existing
+                const index = patients.findIndex(p => p.id == id);
+                if (index > -1) {
+                    patients[index] = { ...patients[index], ...data };
+                }
+            } else { // Add new
+                data.id = Date.now(); // Simple unique ID
+                patients.push(data);
+            }
+            db.set('patients', patients);
+            closeModal('patientModal');
+            loadAllData();
+        });
+
+        function editPatient(patient) {
+            openModal('patientModal', patient);
+        }
+
+        function deletePatient(id, name) {
+            openConfirmModal(`Are you sure you want to delete patient: ${name}? This will also delete all their appointments.`, () => {
+                let patients = db.get('patients');
+                db.set('patients', patients.filter(p => p.id != id));
+
+                // Cascade delete for appointments
+                let appointments = db.get('appointments');
+                db.set('appointments', appointments.filter(a => a.patient_id != id));
+
+                loadAllData();
+            });
+        }
+
+        // Doctors
+        document.getElementById('doctorForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('doctorId').value;
+            const data = {
+                name: document.getElementById('doctorName').value,
+                specialty: document.getElementById('doctorSpecialty').value,
+                contact: document.getElementById('doctorContact').value,
+            };
+            
+            let doctors = db.get('doctors');
+            if (id) { // Update existing
+                const index = doctors.findIndex(d => d.id == id);
+                if (index > -1) {
+                    doctors[index] = { ...doctors[index], ...data };
+                }
+            } else { // Add new
+                data.id = Date.now();
+                doctors.push(data);
+            }
+            db.set('doctors', doctors);
+            closeModal('doctorModal');
+            loadAllData();
+        });
+
+        function editDoctor(doctor) {
+            openModal('doctorModal', doctor);
+        }
+
+        function deleteDoctor(id, name) {
+            openConfirmModal(`Are you sure you want to delete doctor: ${name}? This will also delete all their appointments.`, () => {
+                let doctors = db.get('doctors');
+                db.set('doctors', doctors.filter(d => d.id != id));
+
+                // Cascade delete for appointments
+                let appointments = db.get('appointments');
+                db.set('appointments', appointments.filter(a => a.doctor_id != id));
+                
+                loadAllData();
+            });
+        }
+
+        // Appointments
+        document.getElementById('appointmentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('appointmentId').value;
+            const data = {
+                patient_id: document.getElementById('appointmentPatient').value,
+                doctor_id: document.getElementById('appointmentDoctor').value,
+                appointment_date: document.getElementById('appointmentDate').value,
+                reason: document.getElementById('appointmentReason').value,
+            };
+
+            let appointments = db.get('appointments');
+            if (id) { // Update existing
+                const index = appointments.findIndex(a => a.id == id);
+                if (index > -1) {
+                    appointments[index] = { ...appointments[index], ...data };
+                }
+            } else { // Add new
+                data.id = Date.now();
+                appointments.push(data);
+            }
+            db.set('appointments', appointments);
+            closeModal('appointmentModal');
+            loadAppointments();
+        });
+
+        function editAppointment(appointment) {
+            openModal('appointmentModal', appointment);
+        }
+
+        function deleteAppointment(id) {
+            openConfirmModal('Are you sure you want to delete this appointment?', () => {
+                let appointments = db.get('appointments');
+                db.set('appointments', appointments.filter(a => a.id != id));
+                loadAppointments();
+            });
+        }
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            setupTabs();
+            loadAllData();
+        });
+    </script>
+</body>
+</html>
